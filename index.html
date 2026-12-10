@@ -1,0 +1,33 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Amigo Invisible Navideño</title><style>:root{color-scheme:dark;background:#0b2419;color:#fdf8ee;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#22523c,#0b2419 65%);min-height:100vh;padding:24px 14px}main{max-width:46rem;margin:auto;background:#112f23;border:1px solid #95763d;border-top:5px solid #edbf55;border-radius:22px;padding:clamp(18px,5vw,36px);box-shadow:0 20px 60px #0005}header{text-align:center}h1,h2{font-family:Georgia,serif;color:#ffda84}h1{font-size:clamp(1.8rem,6vw,3rem);margin:.3em 0}p{line-height:1.5}button,a.action{border:1px solid #edbf55;border-radius:11px;padding:.65rem .85rem;font:inherit;font-weight:650;cursor:pointer;background:#edbf55;color:#17271e;text-decoration:none;display:inline-block}button.secondary{background:none;color:#ffda84}a.action{background:#85dfab;border-color:#85dfab}button:disabled{opacity:.55;cursor:default}input[type=url]{display:block;width:100%;border:1px solid #95763d;border-radius:10px;padding:.7rem;background:#0b2419;color:#fff;font:inherit;margin:.35rem 0}input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:#85dfab}article{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;padding:.8rem 0;border-top:1px solid #edbf5538}.actions,.progress{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}.progress{justify-content:space-between;margin:1rem 0}label.check{display:flex;align-items:center;gap:.35rem;font-size:.9rem}#status{min-height:1.5em;color:#ffda84}.card{background:#fdf1d4;color:#17271e;border:2px solid #edbf55;border-radius:16px;padding:1.25rem;margin:1rem 0}.card h2{color:#7f1d1d;font-size:clamp(2rem,8vw,3.75rem);margin:.25em 0;overflow-wrap:anywhere} [hidden]{display:none!important} :focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head><body><main><header><div aria-hidden="true">🎄 🎁 🎄</div><h1>Amigo Invisible Navideño</h1><p>Entrega de regalos · 25 de diciembre de 2026</p><p id="message" role="status"></p><button id="reveal" hidden>Descubrir mi amigo invisible</button><section id="result" hidden><div class="card"><p>Te tocó regalarle a</p><h2 id="recipient" tabindex="-1"></h2><p>¡Guardá el secreto!</p></div><button id="hide" class="secondary">Ocultar resultado</button></section></header></main>
+<script>
+"use strict";
+const message = document.querySelector("#message");
+const reveal = document.querySelector("#reveal");
+const result = document.querySelector("#result");
+const recipient = document.querySelector("#recipient");
+try {
+  const token = location.hash.slice(1);
+  if (!/^[A-Za-z0-9_-]{1,600}$/.test(token)) throw new Error("Enlace incompleto");
+  const bytes = Uint8Array.from(atob(token.replace(/-/g, "+").replace(/_/g, "/")), char => char.charCodeAt(0));
+  const info = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes));
+  if (![info.gName, info.tName].every(name => typeof name === "string" && name.trim() && name.length <= 80)) {
+    throw new Error("Enlace inválido");
+  }
+  message.textContent = "¡Hola, " + info.gName + "! Abrí tu regalo para ver a quién te tocó.";
+  reveal.hidden = false;
+  reveal.onclick = () => {
+    recipient.textContent = info.tName;
+    result.hidden = false;
+    reveal.hidden = true;
+    recipient.focus();
+  };
+  document.querySelector("#hide").onclick = () => {
+    result.hidden = true;
+    recipient.textContent = "";
+    reveal.hidden = false;
+    reveal.focus();
+  };
+} catch {
+  message.textContent = "Abrí el enlace personal que te envió quien organizó el sorteo.";
+}
+</script></body></html>
